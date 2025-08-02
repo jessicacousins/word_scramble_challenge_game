@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ultimate Word Scramble Challenge</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: "Comic Sans MS", cursive;
+        min-height: 100vh;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .title {
+        font-size: 3rem;
+        font-weight: bold;
+        background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-10px);
+        }
+        60% {
+          transform: translateY(-5px);
+        }
+      }
+
+      .game-stats {
+        display: flex;
+        justify-content: space-around;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #feca57;
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.8;
+      }
+
+      .game-area {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(15px);
+        border-radius: 25px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        margin-bottom: 20px;
+      }
+
+      .scrambled-word {
+        font-size: 3rem;
+        font-weight: bold;
+        color: #ff6b6b;
+        margin: 20px 0;
+        letter-spacing: 8px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        animation: wiggle 0.5s ease-in-out;
+      }
+
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        25% {
+          transform: rotate(1deg);
+        }
+        75% {
+          transform: rotate(-1deg);
+        }
+      }
+
+      .input-area {
+        margin: 30px 0;
+      }
+
+      .word-input {
+        padding: 15px 25px;
+        font-size: 1.5rem;
+        border: none;
+        border-radius: 50px;
+        width: 300px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.9);
+        color: #333;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .word-input:focus {
+        outline: none;
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn {
+        padding: 15px 30px;
+        font-size: 1.2rem;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        margin: 10px;
+        transition: all 0.3s ease;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .btn-primary {
+        background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+      }
+
+      .btn-secondary {
+        background: linear-gradient(45deg, #48dbfb, #0abde3);
+        color: white;
+        box-shadow: 0 4px 15px rgba(72, 219, 251, 0.4);
+      }
+
+      .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .found-words {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 20px;
+        margin-top: 20px;
+      }
+
+      .words-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .found-word {
+        background: linear-gradient(45deg, #2ed573, #7bed9f);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        text-align: center;
+        animation: slideIn 0.5s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .achievements {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 20px;
+        margin-top: 20px;
+      }
+
+      .achievement {
+        display: inline-block;
+        background: linear-gradient(45deg, #feca57, #ff9ff3);
+        color: white;
+        padding: 8px 15px;
+        border-radius: 25px;
+        margin: 5px;
+        font-size: 0.9rem;
+        font-weight: bold;
+        animation: glow 2s infinite alternate;
+      }
+
+      @keyframes glow {
+        from {
+          box-shadow: 0 0 5px rgba(254, 202, 87, 0.5);
+        }
+        to {
+          box-shadow: 0 0 20px rgba(254, 202, 87, 0.8);
+        }
+      }
+
+      .progress-bar {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50px;
+        height: 20px;
+        margin: 20px 0;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        background: linear-gradient(45deg, #2ed573, #7bed9f);
+        height: 100%;
+        border-radius: 50px;
+        transition: width 0.5s ease;
+        box-shadow: 0 0 10px rgba(46, 213, 115, 0.5);
+      }
+
+      .feedback {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(255, 255, 255, 0.95);
+        color: #333;
+        padding: 20px 40px;
+        border-radius: 20px;
+        font-size: 1.5rem;
+        font-weight: bold;
+        z-index: 1000;
+        animation: popIn 0.5s ease;
+      }
+
+      @keyframes popIn {
+        from {
+          transform: translate(-50%, -50%) scale(0);
+        }
+        to {
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+
+      .difficulty-selector {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .difficulty-btn {
+        padding: 10px 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .difficulty-btn.active {
+        background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+        border-color: #ff6b6b;
+      }
+
+      .timer {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #feca57;
+        margin: 10px 0;
+      }
+
+      .hint {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 10px;
+        margin: 10px 0;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1 class="title">🎯 Ultimate Word Scramble Challenge 🎯</h1>
+      </div>
+
+      <div class="game-stats">
+        <div class="stat">
+          <div class="stat-value" id="score">0</div>
+          <div class="stat-label">Score</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="level">1</div>
+          <div class="stat-label">Level</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="streak">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="totalWords">0</div>
+          <div class="stat-label">Total Words</div>
+        </div>
+      </div>
+
+      <div class="difficulty-selector">
+        <button class="difficulty-btn active" data-difficulty="easy">
+          Easy
+        </button>
+        <button class="difficulty-btn" data-difficulty="medium">Medium</button>
+        <button class="difficulty-btn" data-difficulty="hard">Hard</button>
+        <button class="difficulty-btn" data-difficulty="expert">Expert</button>
+      </div>
+
+      <div class="game-area">
+        <div class="timer" id="timer">60</div>
+        <div class="scrambled-word" id="scrambledWord">LOADING...</div>
+        <div class="hint" id="hint">Get ready to unscramble words!</div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="input-area">
+          <input
+            type="text"
+            class="word-input"
+            id="wordInput"
+            placeholder="Enter your guess..."
+          />
+        </div>
+
+        <div>
+          <button class="btn btn-primary" id="submitBtn">Submit Answer</button>
+          <button class="btn btn-secondary" id="skipBtn">Skip Word</button>
+          <button class="btn btn-secondary" id="hintBtn">
+            Get Hint (10 pts)
+          </button>
+        </div>
+      </div>
+
+      <div class="found-words">
+        <h3>🏆 Words Found This Round:</h3>
+        <div class="words-grid" id="wordsGrid"></div>
+      </div>
+
+      <div class="achievements">
+        <h3>🎖️ Achievements:</h3>
+        <div id="achievementsList"></div>
+      </div>
+    </div>
+
+    <script>
+      // Game data
+      const wordDatabase = {
+        easy: [
+          { word: "CAT", hint: "Furry pet that meows", points: 10 },
+          { word: "DOG", hint: "Man's best friend", points: 10 },
+          { word: "SUN", hint: "Bright star in our solar system", points: 15 },
+          { word: "TREE", hint: "Tall plant with branches", points: 20 },
+          { word: "BOOK", hint: "You read this", points: 20 },
+          { word: "FISH", hint: "Swims in water", points: 20 },
+          { word: "BIRD", hint: "Has wings and can fly", points: 20 },
+          { word: "HOUSE", hint: "Where people live", points: 25 },
+          { word: "WATER", hint: "Essential for life", points: 25 },
+          { word: "SMILE", hint: "Happy facial expression", points: 25 },
+        ],
+        medium: [
+          { word: "GARDEN", hint: "Place where flowers grow", points: 30 },
+          { word: "FRIEND", hint: "Someone you care about", points: 30 },
+          { word: "TRAVEL", hint: "Going to different places", points: 35 },
+          { word: "NATURE", hint: "The natural world", points: 35 },
+          { word: "COOKIE", hint: "Sweet baked treat", points: 35 },
+          { word: "BRIDGE", hint: "Structure that spans water", points: 40 },
+          { word: "SUNSET", hint: "Beautiful end of day", points: 40 },
+          { word: "JUNGLE", hint: "Dense tropical forest", points: 40 },
+          { word: "CASTLE", hint: "Medieval fortress", points: 40 },
+          { word: "WIZARD", hint: "Magical person", points: 45 },
+        ],
+        hard: [
+          { word: "ELEPHANT", hint: "Largest land mammal", points: 50 },
+          { word: "RAINBOW", hint: "Colorful arc in the sky", points: 50 },
+          { word: "MOUNTAIN", hint: "Very tall natural elevation", points: 55 },
+          { word: "TREASURE", hint: "Valuable hidden items", points: 60 },
+          { word: "DINOSAUR", hint: "Extinct giant reptile", points: 65 },
+          { word: "BUTTERFLY", hint: "Colorful flying insect", points: 70 },
+          { word: "ADVENTURE", hint: "Exciting journey", points: 70 },
+          {
+            word: "LIGHTNING",
+            hint: "Electrical discharge in sky",
+            points: 75,
+          },
+          { word: "CHAMPION", hint: "Winner of competition", points: 75 },
+          {
+            word: "TELESCOPE",
+            hint: "Device to see distant objects",
+            points: 80,
+          },
+        ],
+        expert: [
+          { word: "MAGNIFICENT", hint: "Extremely beautiful", points: 100 },
+          { word: "EXTRAORDINARY", hint: "Beyond the ordinary", points: 120 },
+          {
+            word: "PHILOSOPHICAL",
+            hint: "Related to deep thinking",
+            points: 130,
+          },
+          { word: "TRANSFORMATION", hint: "Complete change", points: 140 },
+          { word: "REVOLUTIONARY", hint: "Causing major change", points: 150 },
+          {
+            word: "ARCHAEOLOGICAL",
+            hint: "Study of ancient things",
+            points: 160,
+          },
+          {
+            word: "INCOMPREHENSIBLE",
+            hint: "Cannot be understood",
+            points: 180,
+          },
+          {
+            word: "RESPONSIBILITIES",
+            hint: "Duties you must fulfill",
+            points: 200,
+          },
+          {
+            word: "CHARACTERISTICS",
+            hint: "Distinctive features",
+            points: 200,
+          },
+          {
+            word: "CONGRATULATIONS",
+            hint: "Expression of praise",
+            points: 250,
+          },
+        ],
+      };
+
+      // Game state
+      let gameState = {
+        score: 0,
+        level: 1,
+        streak: 0,
+        totalWords: 0,
+        currentWord: null,
+        foundWords: [],
+        difficulty: "easy",
+        timeLeft: 60,
+        timerInterval: null,
+        achievements: [],
+        hintsUsed: 0,
+        perfectRounds: 0,
+      };
+
+      // Achievements system
+      const achievements = [
+        {
+          id: "firstWord",
+          name: "First Success!",
+          condition: () => gameState.totalWords >= 1,
+        },
+        {
+          id: "wordMaster",
+          name: "Word Master",
+          condition: () => gameState.totalWords >= 10,
+        },
+        {
+          id: "speedDemon",
+          name: "Speed Demon",
+          condition: () => gameState.streak >= 5,
+        },
+        {
+          id: "levelUp",
+          name: "Level Up!",
+          condition: () => gameState.level >= 5,
+        },
+        {
+          id: "thousandPoints",
+          name: "1000 Points!",
+          condition: () => gameState.score >= 1000,
+        },
+        {
+          id: "noHints",
+          name: "Brain Power",
+          condition: () =>
+            gameState.totalWords >= 5 && gameState.hintsUsed === 0,
+        },
+        {
+          id: "hardMode",
+          name: "Challenge Accepted",
+          condition: () =>
+            gameState.difficulty === "hard" && gameState.totalWords >= 3,
+        },
+        {
+          id: "expert",
+          name: "Word Genius",
+          condition: () =>
+            gameState.difficulty === "expert" && gameState.totalWords >= 1,
+        },
+      ];
+
+      // DOM elements
+      const elements = {
+        scrambledWord: document.getElementById("scrambledWord"),
+        wordInput: document.getElementById("wordInput"),
+        submitBtn: document.getElementById("submitBtn"),
+        skipBtn: document.getElementById("skipBtn"),
+        hintBtn: document.getElementById("hintBtn"),
+        wordsGrid: document.getElementById("wordsGrid"),
+        score: document.getElementById("score"),
+        level: document.getElementById("level"),
+        streak: document.getElementById("streak"),
+        totalWords: document.getElementById("totalWords"),
+        timer: document.getElementById("timer"),
+        hint: document.getElementById("hint"),
+        progressFill: document.getElementById("progressFill"),
+        achievementsList: document.getElementById("achievementsList"),
+      };
+
+      // Initialize game
+      function initGame() {
+        loadNewWord();
+        startTimer();
+        updateUI();
+
+        // Event listeners
+        elements.submitBtn.addEventListener("click", submitAnswer);
+        elements.skipBtn.addEventListener("click", skipWord);
+        elements.hintBtn.addEventListener("click", showHint);
+        elements.wordInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") submitAnswer();
+        });
+
+        // Difficulty selector
+        document.querySelectorAll(".difficulty-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            document
+              .querySelectorAll(".difficulty-btn")
+              .forEach((b) => b.classList.remove("active"));
+            e.target.classList.add("active");
+            gameState.difficulty = e.target.dataset.difficulty;
+            loadNewWord();
+          });
+        });
+      }
+
+      function scrambleWord(word) {
+        const letters = word.split("");
+        for (let i = letters.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [letters[i], letters[j]] = [letters[j], letters[i]];
+        }
+        return letters.join("");
+      }
+
+      function loadNewWord() {
+        const words = wordDatabase[gameState.difficulty];
+        gameState.currentWord = words[Math.floor(Math.random() * words.length)];
+
+        let scrambled = scrambleWord(gameState.currentWord.word);
+        while (scrambled === gameState.currentWord.word) {
+          scrambled = scrambleWord(gameState.currentWord.word);
+        }
+
+        elements.scrambledWord.textContent = scrambled;
+        elements.hint.textContent = `Difficulty: ${gameState.difficulty.toUpperCase()} | Category: General`;
+        elements.wordInput.value = "";
+        elements.wordInput.focus();
+      }
+
+      function submitAnswer() {
+        const answer = elements.wordInput.value.toUpperCase().trim();
+
+        if (!answer) return;
+
+        if (answer === gameState.currentWord.word) {
+          correctAnswer();
+        } else {
+          incorrectAnswer();
+        }
+      }
+
+      function correctAnswer() {
+        const points = gameState.currentWord.points;
+        gameState.score += points;
+        gameState.totalWords++;
+        gameState.streak++;
+
+        // Level up every 5 correct answers
+        gameState.level = Math.floor(gameState.totalWords / 5) + 1;
+
+        // Add to found words
+        gameState.foundWords.unshift({
+          word: gameState.currentWord.word,
+          points: points,
+        });
+
+        showFeedback(`🎉 Correct! +${points} points!`, "success");
+        checkAchievements();
+        loadNewWord();
+        updateUI();
+      }
+
+      function incorrectAnswer() {
+        gameState.streak = 0;
+        showFeedback("❌ Try again!", "error");
+      }
+
+      function skipWord() {
+        gameState.streak = 0;
+        showFeedback("⏭️ Word skipped!", "skip");
+        loadNewWord();
+      }
+
+      function showHint() {
+        if (gameState.score >= 10) {
+          gameState.score -= 10;
+          gameState.hintsUsed++;
+          elements.hint.textContent = gameState.currentWord.hint;
+          showFeedback("💡 Hint revealed! -10 points", "hint");
+          updateUI();
+        } else {
+          showFeedback("❌ Need 10 points for hint!", "error");
+        }
+      }
+
+      function showFeedback(message, type) {
+        const feedback = document.createElement("div");
+        feedback.className = "feedback";
+        feedback.textContent = message;
+
+        const colors = {
+          success: "linear-gradient(45deg, #2ed573, #7bed9f)",
+          error: "linear-gradient(45deg, #ff6b6b, #ff8e8e)",
+          skip: "linear-gradient(45deg, #48dbfb, #0abde3)",
+          hint: "linear-gradient(45deg, #feca57, #ff9ff3)",
+        };
+
+        feedback.style.background = colors[type] || colors.success;
+        document.body.appendChild(feedback);
+
+        setTimeout(() => {
+          feedback.remove();
+        }, 2000);
+      }
+
+      function startTimer() {
+        gameState.timeLeft = 60;
+        gameState.timerInterval = setInterval(() => {
+          gameState.timeLeft--;
+          elements.timer.textContent = gameState.timeLeft;
+
+          if (gameState.timeLeft <= 0) {
+            endGame();
+          }
+        }, 1000);
+      }
+
+      function endGame() {
+        clearInterval(gameState.timerInterval);
+        showFeedback(
+          `🏆 Game Over! Final Score: ${gameState.score}`,
+          "success"
+        );
+
+        // Reset for new game
+        setTimeout(() => {
+          gameState.foundWords = [];
+          gameState.timeLeft = 60;
+          startTimer();
+          loadNewWord();
+          updateUI();
+        }, 3000);
+      }
+
+      function updateUI() {
+        elements.score.textContent = gameState.score;
+        elements.level.textContent = gameState.level;
+        elements.streak.textContent = gameState.streak;
+        elements.totalWords.textContent = gameState.totalWords;
+
+        // Update progress bar
+        const progress = (gameState.timeLeft / 60) * 100;
+        elements.progressFill.style.width = `${progress}%`;
+
+        // Update found words
+        elements.wordsGrid.innerHTML = gameState.foundWords
+          .slice(0, 12)
+          .map(
+            (item) =>
+              `<div class="found-word">${item.word} (+${item.points})</div>`
+          )
+          .join("");
+
+        // Update achievements
+        elements.achievementsList.innerHTML = gameState.achievements
+          .map((achievement) => `<div class="achievement">${achievement}</div>`)
+          .join("");
+      }
+
+      function checkAchievements() {
+        achievements.forEach((achievement) => {
+          if (
+            !gameState.achievements.includes(achievement.name) &&
+            achievement.condition()
+          ) {
+            gameState.achievements.push(achievement.name);
+            showFeedback(`🏅 Achievement: ${achievement.name}!`, "success");
+          }
+        });
+      }
+
+      // Start the game
+      initGame();
+    </script>
+  </body>
+</html>
